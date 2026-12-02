@@ -58,9 +58,12 @@ jobs:
 
       # Builds the static website into _site/. Version numbers are read from the
       # NPM and crates.io registries and (only for libmediasoupclient) from the
-      # GitHub API, whose anonymous rate limit is enough for the single call.
+      # GitHub API. GITHUB_TOKEN is passed because the anonymous API rate limit
+      # is per IP and shared by all GitHub runners, so it is often exhausted.
       - name: Build website
         run: gulp build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # Publish only happens on push to master (and manual dispatch), never on
       # pull requests.

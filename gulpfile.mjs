@@ -18,11 +18,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const pkg = JSON.parse(fs.readFileSync('./package.json').toString());
-// Unauthenticated Octokit is enough now that the 'replace' task only hits the
-// GitHub API once (for libmediasoupclient, which is not published on NPM nor
-// crates.io). Everything else is queried from the NPM and crates.io registries,
-// so no GITHUB_TOKEN is needed to stay within the 60 req/hour anonymous limit.
-const octokit = new Octokit();
+// The 'replace' task only hits the GitHub API once (for libmediasoupclient,
+// which is not published on NPM nor crates.io). Everything else is queried from
+// the NPM and crates.io registries. Even so, use GITHUB_TOKEN if set (it is in
+// CI) since the anonymous limit (60 req/hour) is per IP and GitHub runners share
+// IPs, so it is often already exhausted. Without it (e.g. local builds) requests
+// are anonymous.
+const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN });
 
 /**
  * Filter releases/tags with just X.Y.Z content.
