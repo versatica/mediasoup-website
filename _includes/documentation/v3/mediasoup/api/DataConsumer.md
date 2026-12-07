@@ -186,7 +186,7 @@ Only for non direct transports. Whenever the underlaying SCTP stream buffered by
 
 Field            | Type    | Description   | Required | Default
 ---------------- | ------- | ------------- | -------- | ---------
-`bufferedAmountLowThreshold`   | Number  | Bytes of buffered outgoing data that is considered low for this SCTP stream.| No | 0
+`bufferedAmountLowThreshold`   | Number  | Bytes of buffered outgoing data that is considered low for this SCTP stream. It must be lower than the `sctpPerStreamSendQueueLimit` of the transport, otherwise the method rejects with `TypeError`.| No | 0
 
 </div>
 
@@ -365,6 +365,8 @@ Emitted when a message could not be sent because the SCTP send buffer was full.
 {: #dataConsumer-on-bufferedamountlow .code}
 
 Emitted when the underlaying SCTP stream buffered bytes drop down to [bufferedAmountLowThreshold](#dataConsumer-bufferedAmountLowThreshold).
+
+It's also emitted after [sctpsendbufferfull](#dataConsumer-on-sctpsendbufferfull) once the SCTP send buffer has room again, even if the SCTP stream buffered bytes were already at or below [bufferedAmountLowThreshold](#dataConsumer-bufferedAmountLowThreshold).
 
 <div markdown="1" class="table-wrapper L3">
 
