@@ -38,6 +38,7 @@ Field         | Type    | Description   | Required | Default
 `flags`       | [TransportSocketFlags](#TransportSocketFlags) | UDP/TCP socket flags. | No | All flags are disabled.
 `sendBufferSize` | Number  | Send buffer size (in bytes). | No |
 `recvBufferSize` | Number  | Receive buffer size (in bytes). | No |
+`tcpValidationTimeoutMs` | Number  | Time (in milliseconds) given to an accepted TCP connection to become an ICE tuple before it is closed. If 0, it is never closed for that reason. Ignored if `protocol` is "udp". | No | `10000`
 
 </div>
 
