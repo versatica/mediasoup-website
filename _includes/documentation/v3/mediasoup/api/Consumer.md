@@ -428,9 +428,9 @@ This event is emitted under various circumstances in SVC or simulcast consumers 
 * When the consumer (or its associated producer) is paused.
 * When all the RTP streams of the associated producer become inactive (no RTP received for a while).
 * When the available bitrate of the BWE makes the consumer upgrade or downgrade the spatial and/or temporal layers.
-* When there is no available bitrate for this consumer (even for the lowest layers) so the event fires with `null` as argument.
+* When there is no available bitrate for this consumer (even for the lowest layers) so the event fires with `undefined` as argument.
 
-The Node.js application can detect the latter (consumer deactivated due to not enough bandwidth) by checking if both `consumer.paused` and `consumer.producerPaused` are falsy after the consumer has emitted this event with `null` as argument.
+The Node.js application can detect the latter (consumer deactivated due to not enough bandwidth) by checking if both `consumer.paused` and `consumer.producerPaused` are falsy after the consumer has emitted this event with `undefined` as argument.
 </div>
 
 #### consumer.on("trace", fn(trace))

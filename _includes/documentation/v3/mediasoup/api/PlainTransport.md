@@ -23,7 +23,7 @@ A plain transport represents a network path through which RTP, RTCP (optionally 
 Field         | Type    | Description   | Required | Default
 ------------- | ------- | ------------- | -------- | ---------
 `listenInfo`  | [TransportListenInfo](#TransportListenInfo)| Listening information. | Yes |
-`rtcpListenInfo` | [TransportListenInfo](#TransportListenInfo)| RTCP listening information. If not given and `rtcpPort` is not `false`, RTCP will use same listening info than RTP. | No |
+`rtcpListenInfo` | [TransportListenInfo](#TransportListenInfo)| RTCP listening information. If given, `rtcpMux` is ignored (set to `false`). If not given and `rtcpMux` is `false`, RTCP will use same listening info than RTP. | No |
 `listenIp`    | [TransportListenIp](#TransportListenIp)\|String| Listening IP address. | Yes |
 `port`        | Number  | Fixed port to listen on instead of selecting automatically from Worker's port range. | No |
 `rtcpMux`     | Boolean | Use RTCP-mux (RTP and RTCP in the same port). | No | `true`
