@@ -46,7 +46,6 @@ Field         | Type               | Description   | Required | Default
 `router`     | [Router](#Router) | Destination router to pipe the given producer. | Yes |
 `keepId`     | Boolean | Whether the `id` of the returned producer or dataProducer should be the same than the `id` of the original producer or dataProducer. | No | `true`
 `listenInfo` | [TransportListenInfo](#TransportListenInfo)| Listening information to connect both routers in the same host. | No | `{ protocol: "udp", ip: "127.0.0.1" }`
-`listenIp`   | String  | IP to connect both routers in the same host. | No | "127.0.0.1"
 `enableSctp` | Boolean | Create a SCTP association. | No | `true`
 `maxSendMessageSize` | Number | Maximum allowed size for SCTP messages sent by data consumers (in bytes). | No | 262144
 `maxReceiveMessageSize` | Number | Maximum allowed size for SCTP messages received by data producers (in bytes). | No | 262144
@@ -61,7 +60,6 @@ Field         | Type               | Description   | Required | Default
 </div>
 
 <div markdown="1" class="note">
-* `listenIp` is **DEPRECATED**. Use `listenInfo` instead.
 * Only one of `producerId` and `dataProducerId` must be provided.
 * SCTP arguments will only apply the first time the underlying transports are created.
 </div>
@@ -226,7 +224,6 @@ TypeScript argument | Type    | Description | Required | Default
 const transport = await router.createPlainTransport(
   {
     listenInfo : { protocol: "udp", ip: "a1:22:aA::08" },
-    rtcpMux    : true,
     comedia    : true
   });
 ```

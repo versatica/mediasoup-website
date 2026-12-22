@@ -193,9 +193,9 @@ Let's assume we have a `/home/foo/party.mp4` file with a stereo audio track and 
 ```javascript
 const audioTransport = await router.createPlainTransport(
   { 
-    listenIp : '127.0.0.1',
-    rtcpMux  : false,
-    comedia  : true
+    listenInfo     : { protocol: 'udp', ip: '127.0.0.1' },
+    rtcpListenInfo : { protocol: 'udp', ip: '127.0.0.1' },
+    comedia        : true
   });
 
 // Read the transport local RTP port.
@@ -212,9 +212,9 @@ const audioRtcpPort = audioTransport.rtcpTuple.localPort;
 ```javascript
 const videoTransport = await router.createPlainTransport(
   { 
-    listenIp : '127.0.0.1',
-    rtcpMux  : false,
-    comedia  : true
+    listenInfo     : { protocol: 'udp', ip: '127.0.0.1' },
+    rtcpListenInfo : { protocol: 'udp', ip: '127.0.0.1' },
+    comedia        : true
   });
 
 // Read the transport local RTP port.
@@ -307,7 +307,7 @@ Since mediasoup 3.5.0, both pipe and plain transports support SRTP. There are en
 
 Let's assume RTCP-mux support in the SRTP Endpoint and also comedia mode (read the [PlainTransportOptions](/documentation/v3/mediasoup/api#PlainTransportOptions) API documentation in mediasoup for more information about it).
 
-* In mediasoup, create a plain transport via `router.createPlainTransport(options)` with `comedia: true`, `rtcpMux: true` and `enable: true`.
+* In mediasoup, create a plain transport via `router.createPlainTransport(options)` with `comedia: true` and `enableSrtp: true` and without `rtcpListenInfo`.
 * Get the SDP offer from the SRTP endpoint. Such a SDP should have a media attribute similar to "a=crypto:1 AES_CM_128_HMAC_SHA1_80
 inline:PS1uQCVeeCFCanVmcjkpPywjNWhcYD0mXXtxaVBR|2^20|1:32":
   * Get the crypto suite: "AES_CM_128_HMAC_SHA1_80".
@@ -329,7 +329,7 @@ await plainTransport.connect(
 
 In this case (if the SRPT endpoint won't send RTP but just receive it), `comedia: true` is not valid.
 
-* In mediasoup, create a plain transport via `router.createPlainTransport(options)` with `comedia: true`, `rtcpMux: true` and `enable: true` (and optionally with `srtpCryptoSuite: "AES_CM_128_HMAC_SHA1_32"` if the SRTP endpoint does not support "AES_CM_128_HMAC_SHA1_80" crypto suite).
+* In mediasoup, create a plain transport via `router.createPlainTransport(options)` with `enableSrtp: true` and without `comedia` and `rtcpListenInfo` (and optionally with `srtpCryptoSuite: "AES_CM_128_HMAC_SHA1_32"` if the SRTP endpoint does not support "AES_CM_128_HMAC_SHA1_80" crypto suite).
 * Generate the remote SDP offer to be sent to the SRTP endpoint by reading `plainTransport.srtpParameters` and adding the corresponding "a=crypto" line with them.
 * Get the SDP answer from the SRTP endpoint and parse the crypto suite and the key material in Base64 (40 bytes long) from its "a=crypto" attribute.
 * In mediasoup, call `plainTransport.connect({ ip, port, srtpParameters })`.

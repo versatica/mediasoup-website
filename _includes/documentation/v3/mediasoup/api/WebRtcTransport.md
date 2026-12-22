@@ -28,8 +28,6 @@ Field        | Type    | Description   | Required | Default
 ------------ | ------- | ------------- | -------- | ---------
 `webRtcServer` | [WebRtcServer](#WebRtcServer) | Instead of opening its own listening port(s) let a WebRTC server handle the network traffic of this transport. | No |
 `listenInfos` | Array&lt;[TransportListenInfo](#TransportListenInfo)&gt; | Listening information in order of preference (first one is the preferred one). | No |
-`listenIps`  | Array&lt;[TransportListenIp](#TransportListenIp)\|String&gt; | Listening IP address or addresses in order of preference (first one is the preferred one). | No |
-`port`       | Number  | Fixed port to listen on instead of selecting automatically from Worker's port range. | No |
 `enableUdp`  | Boolean | Listen in UDP. | No | `true`
 `enableTcp`  | Boolean | Listen in TCP. | No | `false`
 `preferUdp`  | Boolean | Listen in UDP. | No | `false`
@@ -53,10 +51,9 @@ Field        | Type    | Description   | Required | Default
 </div>
 
 <div markdown="1" class="note">
-* `listenIps` is **DEPRECATED**. Use `listenInfos` instead.
-* One of `webRtcServer` or `listenInfos` or `listenIps` must be given when creating a WebRTC transport.
-* The IP in each entry in `listenInfos` or `listenIps` must be a bindable IP in the host.
-* If you use "0.0.0.0" or "::" in an entry in `listenInfos` or `listenIps`, then you need to also provide `announcedAddress` or `announcedIp` in the corresponding entry.
+* One of `webRtcServer` or `listenInfos` must be given when creating a WebRTC transport.
+* The IP in each entry in `listenInfos` must be a bindable IP in the host.
+* If you use "0.0.0.0" or "::" in an entry in `listenInfos`, then you need to also provide `announcedAddress` in the corresponding entry.
 * If the remote endpoint receives RTP from mediasoup but supports neither Transport-CC nor REMB, mediasoup still estimates the available outgoing bitrate out of the packet loss reported in the RTCP Receiver Reports of the remote endpoint. However, without those mechanisms the estimation can only grow slowly, so a higher `initialAvailableOutgoingBitrate` or `minOutgoingBitrate` may be convenient. And if the remote endpoint sends no RTCP Receiver Reports at all, the estimation never moves, so the transport keeps `initialAvailableOutgoingBitrate` as available outgoing bitrate for its whole life. In those cases it's better to create the transport with `enableBwe: false` (or with a very high `initialAvailableOutgoingBitrate` or `minOutgoingBitrate`).
 * `enableUdp`, `enableTcp`, `preferUdp` and `preferTcp` are only processed if `webRtcServer` is given, and they filter and define the priority of the ICE candidates available in the `webRtcServer`.
 </div>

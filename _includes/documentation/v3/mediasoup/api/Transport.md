@@ -47,23 +47,6 @@ Field         | Type    | Description   | Required | Default
 - `port` cannot be 0.
 </div>
 
-#### TransportListenIp
-{: #TransportListenIp .code}
-
-<div markdown="1" class="table-wrapper L3">
-
-Field         | Type    | Description   | Required | Default
-------------- | ------- | ------------- | -------- | ---------
-`ip`          | String  | Listening IPv4 or IPv6. | Yes      |
-`announcedIp` | String  | Announced IPv4 or IPv6 (useful when running mediasoup behind NAT with private IP). | No      |
-
-</div>
-
-<div markdown="1" class="note">
-* **DEPRECATED:** Use [TransportListenInfo](#TransportListenInfo) instead.
-* If you use "0.0.0.0" or "::" as `ip` value, then you need to also provide `announcedIp`.
-</div>
-
 #### TransportPortRange
 {: #TransportPortRange .code}
 

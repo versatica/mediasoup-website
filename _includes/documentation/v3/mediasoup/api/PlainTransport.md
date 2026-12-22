@@ -23,10 +23,7 @@ A plain transport represents a network path through which RTP, RTCP (optionally 
 Field         | Type    | Description   | Required | Default
 ------------- | ------- | ------------- | -------- | ---------
 `listenInfo`  | [TransportListenInfo](#TransportListenInfo)| Listening information. | Yes |
-`rtcpListenInfo` | [TransportListenInfo](#TransportListenInfo)| RTCP listening information. If given, `rtcpMux` is ignored (set to `false`). If not given and `rtcpMux` is `false`, RTCP will use same listening info than RTP. | No |
-`listenIp`    | [TransportListenIp](#TransportListenIp)\|String| Listening IP address. | Yes |
-`port`        | Number  | Fixed port to listen on instead of selecting automatically from Worker's port range. | No |
-`rtcpMux`     | Boolean | Use RTCP-mux (RTP and RTCP in the same port). | No | `true`
+`rtcpListenInfo` | [TransportListenInfo](#TransportListenInfo)| RTCP listening information. If given, RTCP uses its own socket. Otherwise RTP and RTCP use the same socket (RTCP-mux). | No |
 `comedia`     | Boolean | Whether remote IP:port should be auto-detected based on first RTP/RTCP packet received. If enabled, `connect()` must only be called if SRTP is enabled by providing the remote `srtpParameters` and nothing else. | No | `false`
 `enableBwe` | Boolean | Estimate the bandwidth of the transport link, as far as the negotiated RTP parameters allow it. | No | `true`
 `initialAvailableOutgoingBitrate` | Number | Initial available outgoing bitrate (in bps). | No | 600000
@@ -48,7 +45,6 @@ Field         | Type    | Description   | Required | Default
 </div>
 
 <div markdown="1" class="note">
-* `listenIp` and `port` are **DEPRECATED**. Use `listenInfo` instead.
 * `rtcpPort` is **DEPRECATED**. Use `rtcpListenInfo` instead to setup different listening information for RTCP.
 * Note that `comedia` mode just makes sense when the remote endpoint is gonna produce RTP on this plain transport. Otherwise, if the remote endpoint does not send any RTP (or SCTP) packet to mediasoup, there is no way to detect its remote RTP IP and port, so the endpoint won't receive any packet from mediasoup.
 * In other words, do not use `comedia` mode if the remote endpoint is not going to produce RTP but just consume it. In those cases, do not set `comedia` flag and call [connect()](#plainTransport-connect) with the IP and port(s) of the remote endpoint. 
@@ -68,7 +64,7 @@ See also [Transport Properties](#Transport-properties).
 #### plainTransport.tuple
 {: #plainTransport-tuple .code}
 
-The transport tuple. If RTCP-mux is enabled (`rtcpMux` is set), this tuple refers to both RTP and RTCP.
+The transport tuple. If RTCP-mux is enabled (`rtcpListenInfo` was not given), this tuple refers to both RTP and RTCP.
 
 <div markdown="1" class="note">
 * Once the plain transport is created, `transport.tuple` will contain information about its `localAddress`, `localPort` and `protocol`.
@@ -82,7 +78,7 @@ The transport tuple. If RTCP-mux is enabled (`rtcpMux` is set), this tuple refer
 #### plainTransport.rtcpTuple
 {: #plainTransport-rtcpTuple .code}
 
-The transport tuple for RTCP. If RTCP-mux is enabled (`rtcpMux` is set), its value is `undefined`.
+The transport tuple for RTCP. If RTCP-mux is enabled (`rtcpListenInfo` was not given), its value is `undefined`.
 
 <div markdown="1" class="note">
 * Once the plain transport is created (with RTCP-mux disabled), `transport.rtcpTuple` will contain information about its `localAddress`, `localPort` and `protocol`.
@@ -169,7 +165,8 @@ The SRTP crypto suite (`cryptoSuite`) and SRTP key (`keyBase64`) of the local [s
 > `@overrides`
 
 ```javascript
-// Calling connect() on a PlainTransport created with comedia and rtcpMux set.
+// Calling connect() on a PlainTransport created with comedia set and without
+// rtcpListenInfo.
 await plainTransport.connect(
   {
     ip   : '1.2.3.4',
@@ -178,8 +175,8 @@ await plainTransport.connect(
 ```
 
 ```javascript
-// Calling connect() on a PlainTransport created with comedia unset and rtcpMux
-// also unset.
+// Calling connect() on a PlainTransport created with comedia unset and with
+// rtcpListenInfo.
 await plainTransport.connect(
   {
     ip       : '1.2.3.4',
@@ -202,8 +199,8 @@ await plainTransport.connect(
 ```
 
 ```javascript
-// Calling connect() on a PlainTransport created with comedia unset, rtcpMux
-// set and enableSrtp enabled.
+// Calling connect() on a PlainTransport created with comedia unset, without
+// rtcpListenInfo and enableSrtp enabled.
 await plainTransport.connect(
   {
     ip             : '1.2.3.4',
@@ -242,7 +239,7 @@ Argument | Type    | Description
 #### plainTransport.on("rtcptuple", fn(rtcpTuple))
 {: #plainTransport-on-rtcptuple .code}
 
-Emitted after the remote RTCP origin has been discovered. Just emitted if `comedia` mode was set and `rtcpMux` was not.
+Emitted after the remote RTCP origin has been discovered. Just emitted if `comedia` mode was set and `rtcpListenInfo` was given.
 
 <div markdown="1" class="table-wrapper L3">
 
