@@ -139,10 +139,10 @@ Returns current statistics of the data producer.
 
 > `@async`
 > 
-> `@returns` Array&lt;DataProducerStat&gt;
+> `@returns` Array&lt;[DataProducerStats](/documentation/v3/mediasoup/rtc-statistics/#DataProducerStats)&gt;
 
 <div markdown="1" class="note">
-Check the [RTC Statistics](/documentation/v3/mediasoup/rtc-statistics/) section for more details.
+Check the [DataProducer Statistics](/documentation/v3/mediasoup/rtc-statistics/#DataProducer-Statistics) section for more details.
 </div>
 
 #### dataProducer.send(message, ppid, subchannels, requiredSubchannel, ignoredSubchannel)

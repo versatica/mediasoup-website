@@ -244,10 +244,10 @@ Returns current RTC statistics of the consumer.
 
 > `@async`
 > 
-> `@returns` Array&lt;ConsumerStat&gt;
+> `@returns` Array&lt;[OutboundRtpStats](/documentation/v3/mediasoup/rtc-statistics/#OutboundRtpStats) \| [RemoteInboundRtpStats](/documentation/v3/mediasoup/rtc-statistics/#RemoteInboundRtpStats) \| [CodecStats](/documentation/v3/mediasoup/rtc-statistics/#Consumer-CodecStats)&gt;
 
 <div markdown="1" class="note">
-Check the [RTC Statistics](/documentation/v3/mediasoup/rtc-statistics/) section for more details.
+Check the [Consumer Statistics](/documentation/v3/mediasoup/rtc-statistics/#Consumer-Statistics) section for more details.
 </div>
 
 #### consumer.pause()

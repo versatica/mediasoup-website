@@ -121,21 +121,6 @@ Local SRTP parameters representing the crypto suite and key material used to enc
 
 See also [Transport Methods](#Transport-methods).
 
-#### plainTransport.getStats()
-{: #plainTransport-getStats .code}
-
-Returns current RTC statistics of the WebRTC transport.
-
-> `@async`
-> 
-> `@override`
-> 
-> `@returns` Array&lt;PlainTransportStat&gt;
-
-<div markdown="1" class="note">
-Check the [RTC Statistics](/documentation/v3/mediasoup/rtc-statistics/) section for more details.
-</div>
-
 #### plainTransport.connect({ ip, port, rtcpPort, srtpParameters })
 {: #plainTransport-connect .code}
 
