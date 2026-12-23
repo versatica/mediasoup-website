@@ -261,21 +261,6 @@ Current SCTP state. Or `undefined` if SCTP is not enabled.
 
 See also [Transport Methods](#Transport-methods).
 
-#### webRtcTransport.getStats()
-{: #webRtcTransport-getStats .code}
-
-Returns current RTC statistics of the WebRTC transport.
-
-> `@async`
-> 
-> `@override`
-> 
-> `@returns` Array&lt;ProducerStat&gt;
-
-<div markdown="1" class="note">
-Check the [RTC Statistics](/documentation/v3/mediasoup/rtc-statistics/) section for more details.
-</div>
-
 #### webRtcTransport.connect({ dtlsParameters })
 {: #webRtcTransport-connect .code}
 

@@ -162,10 +162,10 @@ Returns current statistics of the data consumer.
 
 > `@async`
 > 
-> `@returns` Array&lt;DataConsumerStat&gt;
+> `@returns` Array&lt;[DataConsumerStats](/documentation/v3/mediasoup/rtc-statistics/#DataConsumerStats)&gt;
 
 <div markdown="1" class="note">
-Check the [RTC Statistics](/documentation/v3/mediasoup/rtc-statistics/) section for more details.
+Check the [DataConsumer Statistics](/documentation/v3/mediasoup/rtc-statistics/#DataConsumer-Statistics) section for more details.
 </div>
 
 #### dataConsumer.getBufferedAmount()

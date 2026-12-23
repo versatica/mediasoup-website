@@ -212,10 +212,10 @@ Returns current RTC statistics of the producer.
 
 > `@async`
 > 
-> `@returns` Array&lt;ProducerStat&gt;
+> `@returns` Array&lt;[InboundRtpStats](/documentation/v3/mediasoup/rtc-statistics/#InboundRtpStats) \| [RemoteOutboundRtpStats](/documentation/v3/mediasoup/rtc-statistics/#RemoteOutboundRtpStats) \| [CodecStats](/documentation/v3/mediasoup/rtc-statistics/#Producer-CodecStats)&gt;
 
 <div markdown="1" class="note">
-Check the [RTC Statistics](/documentation/v3/mediasoup/rtc-statistics/) section for more details.
+Check the [Producer Statistics](/documentation/v3/mediasoup/rtc-statistics/#Producer-Statistics) section for more details.
 </div>
 
 #### producer.pause()

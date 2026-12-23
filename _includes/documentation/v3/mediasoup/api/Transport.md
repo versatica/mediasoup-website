@@ -246,16 +246,14 @@ Closes the transport. Triggers a ["transportclose"](#producer-on-transportclose)
 #### transport.getStats()
 {: #transport-getStats .code}
 
-Returns current RTC statistics of the transport. Each transport class produces a different set of statistics.
+Returns current RTC statistics of the transport.
 
 > `@async`
 > 
-> `@abstract`
-> 
-> `@returns` Array&lt;Object&gt;
+> `@returns` Array&lt;[TransportStats](/documentation/v3/mediasoup/rtc-statistics/#TransportStats) \| [TupleStats](/documentation/v3/mediasoup/rtc-statistics/#TupleStats) \| [CertificateStats](/documentation/v3/mediasoup/rtc-statistics/#CertificateStats) \| [SctpTransportStats](/documentation/v3/mediasoup/rtc-statistics/#SctpTransportStats)&gt;
 
 <div markdown="1" class="note">
-Check the [RTC Statistics](/documentation/v3/mediasoup/rtc-statistics/) section for more details.
+Check the [Transport Statistics](/documentation/v3/mediasoup/rtc-statistics/#Transport-Statistics) section for more details.
 </div>
 
 #### transport.connect()

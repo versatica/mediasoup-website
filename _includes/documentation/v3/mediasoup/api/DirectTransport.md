@@ -52,21 +52,6 @@ See also [Transport Properties](#Transport-properties).
 
 See also [Transport Methods](#Transport-methods).
 
-#### directTransport.getStats()
-{: #directTransport-getStats .code}
-
-Returns current RTC statistics of the direct transport.
-
-> `@async`
-> 
-> `@override`
-> 
-> `@returns` Array&lt;DirectTransportStat&gt;
-
-<div markdown="1" class="note">
-Check the [RTC Statistics](/documentation/v3/mediasoup/rtc-statistics/) section for more details.
-</div>
-
 #### directTransport.connect()
 {: #directTransport-connect .code}
 
