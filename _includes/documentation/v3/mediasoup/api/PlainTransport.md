@@ -35,17 +35,16 @@ Field         | Type    | Description   | Required | Default
 `maxReceiveMessageSize` | Number | Maximum allowed size for SCTP messages received by data producers (in bytes). | No | 262144
 `sctpSendBufferSize` | Number | Maximum SCTP send buffer used by data consumers (in bytes). It must be greater than 0. | No | 2000000
 `sctpPerStreamSendQueueLimit` | Number | Per stream send queue size limit. Similar to `sctpSendBufferSize`, but limiting the size of individual streams. It must be greater than 0. | No | 2000000
-`sctpMaxReceiverWindowBufferSize` | Number | Maximum received window buffer size (in bytes). This should be a bit larger than the largest sized message you want to be able to receive. | No | 5242880
+`sctpMaxReceiverWindowBufferSize` | Number | Maximum received window buffer size (in bytes). This should be a bit larger than the largest sized message you want to be able to receive. Minimum 65536. | No | 5242880
 `sctpDefaultStreamBufferedAmountLowThreshold` | Number | Default stream buffered amount low threshold (in bytes). When the buffered amount of a data consumer stream drops to or below this value, the 'bufferedamountlow' event is emitted. It must be lower than `sctpPerStreamSendQueueLimit`. | No | 1024
 `sctpZeroChecksum` | [SctpZeroChecksum](#SctpZeroChecksum) | SCTP Zero Checksum alternate error detection method to announce. | No | "none"
-`enableSrtp`  | Boolean | Enable SRTP to encrypt RTP and SRTP. If enabled, the remote must also enable SRTP. | No | `false`
+`enableSrtp`  | Boolean | Enable SRTP to encrypt RTP and RTCP. If enabled, the remote must also enable SRTP. | No | `false`
 `srtpCryptoSuite` | [SrtpCryptoSuite](/documentation/v3/mediasoup/srtp-parameters/#SrtpCryptoSuite) | Just valid if `enableSrtp` is set. | No | "AES_CM_128_HMAC_SHA1_80"
 `appData`     | [AppData](#AppData) | Custom application data. | No | `{ }`
 
 </div>
 
 <div markdown="1" class="note">
-* `rtcpPort` is **DEPRECATED**. Use `rtcpListenInfo` instead to setup different listening information for RTCP.
 * Note that `comedia` mode just makes sense when the remote endpoint is gonna produce RTP on this plain transport. Otherwise, if the remote endpoint does not send any RTP (or SCTP) packet to mediasoup, there is no way to detect its remote RTP IP and port, so the endpoint won't receive any packet from mediasoup.
 * In other words, do not use `comedia` mode if the remote endpoint is not going to produce RTP but just consume it. In those cases, do not set `comedia` flag and call [connect()](#plainTransport-connect) with the IP and port(s) of the remote endpoint. 
 * If the remote endpoint receives RTP from mediasoup but supports neither Transport-CC nor REMB, mediasoup still estimates the available outgoing bitrate out of the packet loss reported in the RTCP Receiver Reports of the remote endpoint. However, without those mechanisms the estimation can only grow slowly, so a higher `initialAvailableOutgoingBitrate` or `minOutgoingBitrate` may be convenient. And if the remote endpoint sends no RTCP Receiver Reports at all, the estimation never moves, so the transport keeps `initialAvailableOutgoingBitrate` as available outgoing bitrate for its whole life. In those cases it's better to create the transport with `enableBwe: false` (or with a very high `initialAvailableOutgoingBitrate` or `minOutgoingBitrate`).
@@ -104,10 +103,17 @@ Current SCTP state. Or `undefined` if SCTP is not enabled.
 
 > `@type` [SctpState](#SctpState), read only
 
+#### plainTransport.sctpNegotiatedCapabilities
+{: #plainTransport-sctpNegotiatedCapabilities .code}
+
+SCTP capabilities negotiated with the remote endpoint. Or `undefined` if the SCTP association is not connected.
+
+> `@type` [SctpNegotiatedCapabilities](/documentation/v3/mediasoup/sctp-parameters/#SctpNegotiatedCapabilities), read only
+
 #### plainTransport.srtpParameters
 {: #plainTransport-srtpParameters .code}
 
-Local SRTP parameters representing the crypto suite and key material used to encrypt sending RTP and SRTP. Note that, if `comedia` mode is set, these local SRTP parameters may change after calling `connect()` with the remote SRTP parameters (to override the local SRTP crypto suite with the one given in `connect()`).
+Local SRTP parameters representing the crypto suite and key material used to encrypt sending RTP and RTCP. Note that these local SRTP parameters may change after calling `connect()` with remote SRTP parameters whose crypto suite is different (the local SRTP crypto suite is overridden with the one given in `connect()`).
 
 > `@type` [SrtpParameters](/documentation/v3/mediasoup/srtp-parameters/#SrtpParameters), read only
 
@@ -128,7 +134,7 @@ Provides the plain transport with the endpoint parameters.
 
 * If `comedia` is enabled in this plain transport and SRTP is not, `connect()` must not be called.
 * If `comedia` is enabled and SRTP is also enabled (`enableSrtp` was set in the `router.createPlainTransport()` options) then `connect()` must be called with just the remote `srtpParameters`.
-* If `comediap` is disabled, `connect()` must be eventually called with remote `ip`, `port`, optional `rtcpPort` (if RTCP-mux is not enabled) and optional `srtpParameters` (if SRTP is enabled).
+* If `comedia` is disabled, `connect()` must be eventually called with remote `ip`, `port`, optional `rtcpPort` (if RTCP-mux is not enabled) and optional `srtpParameters` (if SRTP is enabled).
 
 <div markdown="1" class="table-wrapper L3">
 
@@ -150,7 +156,7 @@ The SRTP crypto suite (`cryptoSuite`) and SRTP key (`keyBase64`) of the local [s
 > `@overrides`
 
 ```javascript
-// Calling connect() on a PlainTransport created with comedia set and without
+// Calling connect() on a PlainTransport created with comedia unset and without
 // rtcpListenInfo.
 await plainTransport.connect(
   {
@@ -265,7 +271,7 @@ Same as the [tuple](#plainTransport-on-tuple) event.
 #### plainTransport.observer.on("rtcptuple", fn(rtcpTuple))
 {: #plainTransport-observer-on-rtcptuple .code}
 
-Same as the [rtcpTuple](#plainTransport-on-rtcpTuple) event.
+Same as the [rtcptuple](#plainTransport-on-rtcptuple) event.
 
 #### plainTransport.observer.on("sctpstatechange", fn(sctpState))
 {: #plainTransport-observer-on-sctpstatechange .code}

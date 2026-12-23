@@ -168,19 +168,16 @@ Field             | Type    | Description   | Required | Default
 ----------------- | ------- | ------------- | -------- | ---------
 `ssrc`            | Number  | The media SSRC. | No |
 `rid`             | String  | The RID RTP extension value. Must be unique. | No |
+`codecPayloadType` | Number | Codec payload type this encoding affects. If unset, first media codec is chosen. | No |
 `rtx`             | Object  | RTX stream information. It must contain a numeric `ssrc` field indicating the RTX SSRC. | No.
-`dtx`             | Boolean | It indicates whether discontinuous RTP transmission will be used. Useful for audio (if the codec supports it) and for video screen sharing (when static content is being transmitted). | No | `false`
+`dtx`             | Boolean | It indicates whether discontinuous RTP transmission will be used. Useful for audio (if the codec supports it) and for video screen sharing (when static content is being transmitted). If set, mediasoup waits longer (5 seconds instead of 1.5) without RTP traffic before considering the stream as inactive. | No | `false`
 `scalabilityMode` | String  | Number of spatial and temporal layers in the RTP stream (e.g. "L1T3"). See [webrtc-svc](https://w3c.github.io/webrtc-svc/). | No |
 `maxBitrate`      | Number  | Maximum bitrate the sender will produce for this stream. | No |
-`maxFramerate`    | Double  | Maximum video frame rate (in frames per second) the sender will produce for this stream. | No |
-`adaptivePtime`   | Boolean | Whether this encoding may dynamically change the frame length. | No | `false`
 
 </div>
 
 <div markdown="1" class="note">
-* `scalabilityMode` is defined in the [Scalable Video Coding (SVC) Extension for WebRTC](https://www.w3.org/TR/webrtc-svc/) specification (check the [Simulcast](#Simulcast) and [SVC](#SVC) sections for more information).
-* `maxFramerate` and `adaptivePtime` are defined in the [WebRTC Extensions](https://w3c.github.io/webrtc-extensions/) specification.
-</div>
+* `scalabilityMode` is defined in the [Scalable Video Coding (SVC) Extension for WebRTC](https://www.w3.org/TR/webrtc-svc/) specification (check the [Simulcast](#Simulcast) and [SVC](#SVC) sections for more information).</div>
 
 
 #### RtpHeaderExtensionParameters
@@ -287,7 +284,7 @@ Field              | Type    | Description   | Required | Default
 `uri`              | String  | The URI of the RTP header extension, as defined in [RFC 5285](https://tools.ietf.org/html/rfc5285). | Yes |
 `preferredId`      | Number  | The preferred numeric identifier that goes in the RTP packet. Must be unique. | Yes |
 `preferredEncrypt` | Boolean | If `true`, it is preferred that the value in the header be encrypted as per [RFC 6904](https://tools.ietf.org/html/rfc6904). | No | `false`
-`direction`        | String  | If "sendrecv", mediasoup supports sending and receiving this RTP extension. "sendonly" means that mediasoup can send (but not receive) it. "recvonly" means that mediasoup can receive (but not send) it. | No |
+`direction`        | String  | If "sendrecv", mediasoup supports sending and receiving this RTP extension. "sendonly" means that mediasoup can send (but not receive) it. "recvonly" means that mediasoup can receive (but not send) it. "inactive" means that mediasoup can neither send nor receive it. | No | "sendrecv"
 
 </div>
 
@@ -386,7 +383,7 @@ These parameters influence the mediasoup operation by enabling or disabling some
 Parameter      | Type    | Description   | Required | Default
 -------------- | ------- | ------------- | -------- | ---------
 "useinbandfec" | Number  | If 1, mediasoup will use the worst packet fraction lost in the RTCP Receiver Report received from the consuming endpoints and use it into the Receiver Report that mediasoup sends to the OPUS producer endpoint. This will force it to generate more in-band FEC into the OPUS packets to accommodate to the worst receiver. | No | 0
-"usedtx"        | Number | If 1, mediasoup will not consider the stream as inactive when there is no RTP traffic. Same behavior is achieved by indicating `dtx`: `true` in the corresponding encoding in the RTP send parameters. | No | 0
+"usedtx"        | Number | If 1, mediasoup waits longer (5 seconds instead of 1.5) without RTP traffic before considering the stream as inactive. Same behavior is achieved by indicating `dtx`: `true` in the corresponding encoding in the RTP send parameters. | No | 0
 
 </div>
 
@@ -399,13 +396,12 @@ Parameter      | Type    | Description   | Required | Default
 Simulcast involves sending N separate video RTP streams (so N different SSRCs) representing N different qualities of the same video source. If RTX is used, there would also be N additional RTP RTX streams, one for each media RTP stream. Each media RTP stream may also contain M temporal layers.
 
 <div markdown="1" class="note">
-* Currently mediasoup supports simulcast (optionally with M temporal layers) for VP8 and H264 codecs.
-* Starting from Chrome/Chromium M111 it's possible to use a single VP8/H264 stream with temporal layers by setting a proper `scalabilityMode` in the `encoding`.
+* Currently mediasoup supports simulcast (optionally with M temporal layers) for VP8, VP9, H264 and AV1 codecs.
 </div>
 
 When creating a simulcast producer, the associated [rtpParameters](#RtpSendParameters) given to [transport.produce()](/documentation/v3/mediasoup/api/#transport-produce) must conform to the following rules:
 
-* There must be N > 1 entries in the `encodings` array or a single entry with `scalabilityMode` indicating 1 spatial layer and more than 1 temporal layer.
+* There must be N > 1 entries in the `encodings` array.
 * If there are more than 1 encoding, each encoding must include a `ssrc` field or a `rid` field (the RID RTP extension value) to help the mediasoup producer identify which RTP stream each packet belongs to.
 * Each encoding represents a "spatial layer". Entries in `encodings` must be ordered from lowest to highest resolution (`encodings[0]` means "spatial layer 0" while `encodings[N-1]` means "spatial layer N-1", being N the number of simulcast streams).
 * If the streams have M temporal layers, those must be signaled in each encoding within the [scalabilityMode](https://w3c.github.io/webrtc-svc/#rtcrtpencodingparameters) field:
@@ -485,7 +481,9 @@ SVC involves sending a single RTP stream with N spatial layers and M temporal la
 mediasoup implements two types of SVC, full SVC and K-SVC. The main difference is that, in K-SVC, a RTP key frame is required in order to up/down switch the maximun spatial layer that mediasoup forwards to a consumer. For more information about SVC in WebRTC check the [webrtc-svc](https://w3c.github.io/webrtc-svc) specification (work in progress).
 
 <div markdown="1" class="note">
-Currently mediasoup supports SVC for VP9 codec in both, full SVC and K-SVC modes. </div>
+* Currently mediasoup supports SVC for VP8, VP9, H264 and AV1 codecs, in both full SVC and K-SVC modes.
+* Starting from Chrome/Chromium M111 it's possible to use a single VP8/H264 stream with temporal layers by setting a proper `scalabilityMode` in the `encoding`.
+</div>
 
 When creating a SVC producer, the associated [rtpParameters](#RtpSendParameters) given to [transport.produce()](/documentation/v3/mediasoup/api/#transport-produce) must conform to the following rules:
 

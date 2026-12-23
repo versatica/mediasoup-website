@@ -108,7 +108,7 @@ Whether the data producer is paused.
 #### dataProducer.appData
 {: #dataProducer-appData .code}
 
-Custom data provided by the application in the worker factory method. The app can modify it at any time.
+Custom data provided by the application in [transport.produceData()](#transport-producedata). The app can modify it at any time.
 
 > `@type` [AppData](#AppData)
 
@@ -155,7 +155,7 @@ Sends direct messages from the Node.js process.
 Argument  | Type    | Description | Required | Default 
 --------- | ------- | ----------- | -------- | ----------
 `message` | String\|Buffer | Message to be sent (can be binary by using a Node.js Buffer). | Yes |
-`ppid`    | Number | Mimics the [SCTP Payload Protocol Identifier](https://www.iana.org/assignments/sctp-parameters/sctp-parameters.xhtml#sctp-parameters-25). In most cases it must not be set. | No | 51 (`WebRTC String`) if `message` is a String and 53 (`WebRTC Binary`) if it's a Buffer.
+`ppid`    | Number | Mimics the [SCTP Payload Protocol Identifier](https://www.iana.org/assignments/sctp-parameters/sctp-parameters.xhtml#sctp-parameters-25). In most cases it must not be set. | No | 51 (`WebRTC String`) if `message` is a String, 53 (`WebRTC Binary`) if it's a Buffer, and 56 (`WebRTC String Empty`) or 57 (`WebRTC Binary Empty`) if it's empty, in which case a 1 byte payload (a space or a zero byte) is sent instead.
 `subchannels` | Array&lt;Number&gt; | Only data consumers subscribed to at least one of these subchannels (unsigned 16 bit integers) will receive the message. | No |
 `requiredSubchannel` | Number | Only data consumers subscribed to this subchannel (unsigned 16 bit integer) will receive the message. | No |
 `ignoredSubchannel` | Number | Only data consumers **not** subscribed to this subchannel (unsigned 16 bit integer) will receive the message. | No |

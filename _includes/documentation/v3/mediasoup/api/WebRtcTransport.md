@@ -29,9 +29,9 @@ Field        | Type    | Description   | Required | Default
 `webRtcServer` | [WebRtcServer](#WebRtcServer) | Instead of opening its own listening port(s) let a WebRTC server handle the network traffic of this transport. | No |
 `listenInfos` | Array&lt;[TransportListenInfo](#TransportListenInfo)&gt; | Listening information in order of preference (first one is the preferred one). | No |
 `enableUdp`  | Boolean | Listen in UDP. | No | `true`
-`enableTcp`  | Boolean | Listen in TCP. | No | `false`
-`preferUdp`  | Boolean | Listen in UDP. | No | `false`
-`preferTcp`  | Boolean | Listen in TCP. | No | `false`
+`enableTcp`  | Boolean | Listen in TCP. | No | `true` if `webRtcServer` is given, `false` otherwise
+`preferUdp`  | Boolean | Prefer UDP. | No | `false`
+`preferTcp`  | Boolean | Prefer TCP. | No | `false`
 `iceConsentTimeout` | Number | ICE consent timeout (in seconds). If 0 it is disabled. | No | 30
 `enableBwe` | Boolean | Estimate the bandwidth of the transport link, as far as the negotiated RTP parameters allow it. | No | `true`
 `initialAvailableOutgoingBitrate` | Number | Initial available outgoing bitrate (in bps). | No | 600000
@@ -43,7 +43,7 @@ Field        | Type    | Description   | Required | Default
 `maxReceiveMessageSize` | Number | Maximum allowed size for SCTP messages received by data producers (in bytes). | No | 262144
 `sctpSendBufferSize` | Number | Maximum SCTP send buffer used by data consumers (in bytes). It must be greater than 0. | No | 2000000
 `sctpPerStreamSendQueueLimit` | Number | Per stream send queue size limit. Similar to `sctpSendBufferSize`, but limiting the size of individual streams. It must be greater than 0. | No | 2000000
-`sctpMaxReceiverWindowBufferSize` | Number | Maximum received window buffer size (in bytes). This should be a bit larger than the largest sized message you want to be able to receive. | No | 5242880
+`sctpMaxReceiverWindowBufferSize` | Number | Maximum received window buffer size (in bytes). This should be a bit larger than the largest sized message you want to be able to receive. Minimum 65536. | No | 5242880
 `sctpDefaultStreamBufferedAmountLowThreshold` | Number | Default stream buffered amount low threshold (in bytes). When the buffered amount of a data consumer stream drops to or below this value, the 'bufferedamountlow' event is emitted. It must be lower than `sctpPerStreamSendQueueLimit`. | No | 1024
 `sctpZeroChecksum` | [SctpZeroChecksum](#SctpZeroChecksum) | SCTP Zero Checksum alternate error detection method to announce. | No | "sctp-over-dtls"
 `appData`    | [AppData](#AppData) | Custom application data. | No | `{ }`
@@ -66,9 +66,9 @@ Field        | Type    | Description   | Required | Default
 
 Field               | Type    | Description   | Required | Default
 ------------------- | ------- | ------------- | -------- | ---------
-`usernameFragment`  | String  | ICE username fragment. | No |
-`password`          | String  | ICE password. | No |
-`iceLite`           | Boolean | ICE Lite.     | No |
+`usernameFragment`  | String  | ICE username fragment. | Yes |
+`password`          | String  | ICE password. | Yes |
+`iceLite`           | Boolean | ICE Lite.     | Yes |
 
 </div>
 
@@ -110,7 +110,7 @@ The hash function algorithm (as defined in the "Hash function Textual Names" reg
 
 Field       | Type    | Description   | Required | Default
 ----------- | ------- | ------------- | -------- | ---------
-`algorithm` | String  | Hash function algorithm.   | Yes |
+`algorithm` | [DtlsFingerprintAlgorithm](#WebRtcTransportDtlsFingerprintAlgorithm) | Hash function algorithm. | Yes |
 `value `    | String  | Certificate fingerprint value. | Yes |
 
 </div>
@@ -163,6 +163,23 @@ Value          | Description
 "connected"    | DTLS successfully connected (SRTP keys already extracted).
 "failed"       | DTLS connection failed.
 "closed"       | DTLS state when the `transport` has been closed.
+
+</div>
+
+#### DtlsFingerprintAlgorithm
+{: #WebRtcTransportDtlsFingerprintAlgorithm .code}
+
+Hash function algorithm, as defined in the "Hash function Textual Names" registry initially specified in [RFC 4572](https://tools.ietf.org/html/rfc4572#section-8) Section 8.
+
+<div markdown="1" class="table-wrapper L2">
+
+Value          | Description  
+-------------- | -------------
+"sha-1"        | SHA-1.
+"sha-224"      | SHA-224.
+"sha-256"      | SHA-256.
+"sha-384"      | SHA-384.
+"sha-512"      | SHA-512.
 
 </div>
 
@@ -250,6 +267,13 @@ Local SCTP parameters. Or `undefined` if SCTP is not enabled.
 Current SCTP state. Or `undefined` if SCTP is not enabled.
 
 > `@type` [SctpState](#SctpState), read only
+
+#### webRtcTransport.sctpNegotiatedCapabilities
+{: #webRtcTransport-sctpNegotiatedCapabilities .code}
+
+SCTP capabilities negotiated with the remote endpoint. Or `undefined` if the SCTP association is not connected.
+
+> `@type` [SctpNegotiatedCapabilities](/documentation/v3/mediasoup/sctp-parameters/#SctpNegotiatedCapabilities), read only
 
 </section>
 
@@ -347,7 +371,7 @@ webRtcTransport.on("icestatechange", (iceState) =>
 #### webRtcTransport.on("iceselectedtuplechange", fn(iceSelectedTuple))
 {: #webRtcTransport-on-iceselectedtuplechange .code}
 
-Emitted after ICE state becomes "completed" and when the ICE selected tuple changes.
+Emitted when ICE state becomes "connected" or "completed" and when the ICE selected tuple changes.
 
 <div markdown="1" class="table-wrapper L3">
 

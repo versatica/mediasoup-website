@@ -12,6 +12,7 @@ import * as mediasoup from "mediasoup";
 // Or using destructuring assignment:
 import {
   types,
+  errors,
   version,
   workerBin,
   observer,
@@ -28,6 +29,7 @@ const mediasoup = require("mediasoup");
 // Or using destructuring assignment:
 const {
   types,
+  errors,
   version,
   workerBin,
   observer,
@@ -73,9 +75,6 @@ Field     | Type                | Description   | Required | Default
 
 It exposes all public **TypeScript** types exported by mediasoup.
 
-
-> `@type` Object, read only
-
 ```typescript
 import { types as mediasoupTypes } from "mediasoup";
 
@@ -84,7 +83,7 @@ let rtpParameters: mediasoupTypes.RtpParameters;
 
 // or alternatively:
 
-import { Worker, RtpParameters } from "mediasoup/node/lib/types";
+import { Worker, RtpParameters } from "mediasoup/types";
 
 let worker: Worker;
 let rtpParameters: RtpParameters;
@@ -103,6 +102,19 @@ export type AppData =
 ```
 
 </div>
+
+#### mediasoup.errors
+{: #mediasoup-errors .code}
+
+It exposes the custom error classes of mediasoup (see [Errors](#errors)).
+
+> `@type` Object, read only
+
+```javascript
+import { errors } from "mediasoup";
+
+const { UnsupportedError, WorkerClosedError, NotFoundError } = errors;
+```
 
 #### mediasoup.version
 {: #mediasoup-version .code}
@@ -227,7 +239,7 @@ const worker = await mediasoup.createWorker<{ foo: number }>(
 
 Returns a cloned copy of the mediasoup supported RTP capabilities, specifically the content of the [mediasoup/node/src/supportedRtpCapabilities.ts](https://github.com/versatica/mediasoup/blob/v3/node/src/supportedRtpCapabilities.ts) file.
 
-> `@returns` [RtpCapabilities](/documentation/v3/mediasoup/rtp-parameters-and-capabilities/#RtpCapabilities)
+> `@returns` [RouterRtpCapabilities](/documentation/v3/mediasoup/rtp-parameters-and-capabilities/#RouterRtpCapabilities)
 
 ```javascript
 const rtpCapabilities = mediasoup.getSupportedRtpCapabilities();
@@ -258,19 +270,21 @@ Argument   | Type    | Description | Required | Default
 > * `spatialLayers` {`@type` Number} Number of spatial layers (by default 1).
 >
 > * `temporalLayers` {`@type` Number} Number of temporal layers (by default 1).
+>
+> * `ksvc` {`@type` Boolean} Whether it's a K-SVC mode (the scalability mode contains "_KEY"), in which spatial layers only depend on each other on key frames (by default `false`).
 
 ```javascript
 mediasoup.parseScalabilityMode("L2T3");
-// => { spatialLayers: 2, temporalLayers: 3 }
+// => { spatialLayers: 2, temporalLayers: 3, ksvc: false }
 
 mediasoup.parseScalabilityMode("S3T3");
-// => { spatialLayers: 3, temporalLayers: 3 }
+// => { spatialLayers: 3, temporalLayers: 3, ksvc: false }
 
 mediasoup.parseScalabilityMode("L4T7_KEY_SHIFT");
-// => { spatialLayers: 4, temporalLayers: 7 }
+// => { spatialLayers: 4, temporalLayers: 7, ksvc: true }
 
 mediasoup.parseScalabilityMode(undefined);
-// => { spatialLayers: 1, temporalLayers: 1 }
+// => { spatialLayers: 1, temporalLayers: 1, ksvc: false }
 ```
 
 </section>

@@ -102,7 +102,7 @@ Both `remoteIp` and `remotePort` are unset until the media address of the remote
 Field              | Type    | Description   | Required | Default
 ------------------ | ------- | ------------- | -------- | ---------
 `type`             | [TransportTraceEventType](#TransportTraceEventType) | Trace event type. | Yes |
-`timestamp`        | Number  | Event timestamp. | Yes | 
+`timestamp`        | Number  | Time at which the event was generated, in milliseconds since the Unix epoch, comparable with `Date.now()` in Node.js. Unlike `Date.now()`, it doesn't jump if the system clock is changed while the worker is running. | Yes | 
 `direction`        | String  | "in" (icoming direction) or "out" (outgoing direction). | Yes |
 `info`             | Object  | Per type specific information. | Yes |
 
@@ -211,7 +211,7 @@ Transport type.
 #### transport.appData
 {: #transport-appData .code}
 
-Custom data provided by the application in the worker factory method. The app can modify it at any time.
+Custom data provided by the application in the router method that creates the transport (such as [router.createWebRtcTransport()](#router-createWebRtcTransport)). The app can modify it at any time.
 
 > `@type` [AppData](#AppData)
 
@@ -274,7 +274,7 @@ Set maximum incoming bitrate for media streams sent by the remote endpoint over 
 
 Argument   | Type    | Description | Required | Default 
 ---------- | ------- | ----------- | -------- | ----------
-`bitrate`  | Number | Maximum incoming bitrate in `bps`. | Yes | 0 (no limit)
+`bitrate`  | Number | Maximum incoming bitrate in `bps`. 0 means no limit. | Yes |
 
 </div>
 
@@ -299,7 +299,7 @@ Set maximum outgoing bitrate for media streams sent by mediasoup to the remote e
 
 Argument   | Type    | Description | Required | Default 
 ---------- | ------- | ----------- | -------- | ----------
-`bitrate`  | Number | Maximum outgoing bitrate in `bps`. | Yes | 0 (no limit)
+`bitrate`  | Number | Maximum outgoing bitrate in `bps`. 0 means no limit. | Yes |
 
 </div>
 
@@ -324,7 +324,7 @@ Set minimum outgoing bitrate for media streams sent by mediasoup to the remote e
 
 Argument   | Type    | Description | Required | Default 
 ---------- | ------- | ----------- | -------- | ----------
-`bitrate`  | Number | Minimum outgoing bitrate in `bps`. | Yes | 0 (no limit)
+`bitrate`  | Number | Minimum outgoing bitrate in `bps`. 0 means no limit. | Yes |
 
 </div>
 
@@ -630,11 +630,11 @@ Argument    | Type    | Description | Required | Default
 > `@async`
 
 ```javascript
-await transport.enableTraceEvent([ "probation" ]);
+await transport.enableTraceEvent([ "probation", "bwe" ]);
 
 transport.on("trace", (trace) =>
 {
-  // trace.type can just be "probation".
+  // trace.type can be "probation" or "bwe".
 });
 ```
 

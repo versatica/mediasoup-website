@@ -19,7 +19,7 @@ A WebRTC server brings the ability to listen on a single UDP/TCP port to [WebRtc
 
 Field        | Type    | Description   | Required | Default
 ------------ | ------- | ------------- | -------- | ---------
-`listenInfos` | Array&lt;[TransportListenInfo](#TransportListenInfo)&gt; | Listening information in order of preference (first one is the preferred one). | No |
+`listenInfos` | Array&lt;[TransportListenInfo](#TransportListenInfo)&gt; | Listening information in order of preference (first one is the preferred one). | Yes |
 `appData`    | [AppData](#AppData) | Custom application data. | No | `{ }`
 
 </div>
@@ -55,7 +55,7 @@ Whether the WebRTC server is closed.
 #### webRtcServer.appData
 {: #webRtcServer-appData .code}
 
-Custom data provided by the application in the worker factory method. The app can modify it at any time.
+Custom data provided by the application in [worker.createWebRtcServer()](#worker-createWebRtcServer). The app can modify it at any time.
 
 > `@type` [AppData](#AppData)
 
@@ -91,7 +91,7 @@ Closes the WebRTC server. Triggers a ["listenserverclose"](#transport-on-listens
 #### webRtcServer.on("workerclose", fn())
 {: #webRtcServer-on-workerclose .code}
 
-Emitted when the worker this WebRTC server belongs to is closed for whatever reason. The WebRTC server itself is also closed. A ["listenserverclose"](#transport-on-listenserverclose) event is triggered in all WebRTC transports using this WebRTC server.
+Emitted when the worker this WebRTC server belongs to is closed for whatever reason. The WebRTC server itself is also closed. The WebRTC transports using this WebRTC server are closed by their routers (they emit ["routerclose"](#transport-on-routerclose)).
 
 ```javascript
 webRtcServer.on("workerclose", () =>

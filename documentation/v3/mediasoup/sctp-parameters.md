@@ -28,9 +28,23 @@ Field                     | Type   | Description   | Required
 `maxSendMessageSize`      | Number | Maximum allowed size for SCTP messages sent by data consumers (in bytes). | Yes
 `maxReceiveMessageSize`   | Number | Maximum allowed size for SCTP messages received by data producers (in bytes). | Yes
 `sendBufferSize`          | Number | Maximum SCTP send buffer used by data consumers (in bytes). | Yes
-`perStreamSendQueueLimit` | Number | Per stream send queue size limit. Similar to `sctpSendBufferSize`, but limiting the size of individual streams. | Yes
+`perStreamSendQueueLimit` | Number | Per stream send queue size limit. Similar to `sendBufferSize`, but limiting the size of individual streams. | Yes
 `maxReceiverWindowBufferSize` | Number | Maximum received window buffer size (in bytes). This should be a bit larger than the largest sized message you want to be able to receive. | Yes
 `isDataChannel` | Boolean | Whether this is a WebRTC based transport (only WebRTC transport is). | Yes
+
+</div>
+
+#### SctpNegotiatedCapabilities
+{: #SctpNegotiatedCapabilities .code}
+
+Capabilities negotiated with the remote endpoint once the SCTP association is connected.
+
+<div markdown="1" class="table-wrapper L2">
+
+Field                          | Type   | Description   | Required
+------------------------------ | ------ | ------------- | ---------
+`negotiatedMaxOutboundStreams` | Number | Number of outbound SCTP streams negotiated with the remote endpoint. | Yes
+`negotiatedMaxInboundStreams`  | Number | Number of inbound SCTP streams negotiated with the remote endpoint. | Yes
 
 </div>
 

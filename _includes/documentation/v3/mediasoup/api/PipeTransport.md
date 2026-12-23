@@ -32,11 +32,23 @@ Field         | Type    | Description   | Required | Default
 `maxReceiveMessageSize` | Number | Maximum allowed size for SCTP messages received by data producers (in bytes). | No | 262144
 `sctpSendBufferSize` | Number | Maximum SCTP send buffer used by data consumers (in bytes). It must be greater than 0. | No | 2000000
 `sctpPerStreamSendQueueLimit` | Number | Per stream send queue size limit. Similar to `sctpSendBufferSize`, but limiting the size of individual streams. It must be greater than 0. | No | 2000000
-`sctpMaxReceiverWindowBufferSize` | Number | Maximum received window buffer size (in bytes). This should be a bit larger than the largest sized message you want to be able to receive. | No | 5242880
+`sctpMaxReceiverWindowBufferSize` | Number | Maximum received window buffer size (in bytes). This should be a bit larger than the largest sized message you want to be able to receive. Minimum 65536. | No | 5242880
 `sctpDefaultStreamBufferedAmountLowThreshold` | Number | Default stream buffered amount low threshold (in bytes). When the buffered amount of a data consumer stream drops to or below this value, the 'bufferedamountlow' event is emitted. It must be lower than `sctpPerStreamSendQueueLimit`. | No | 1024
 `sctpZeroChecksum` | [SctpZeroChecksum](#SctpZeroChecksum) | SCTP Zero Checksum alternate error detection method to announce. It only takes effect if the paired `pipeTransport` announces the same one. | No | "none"
 `enableRtx`   | Boolean | Enable RTX and NACK for RTP retransmission. Useful if both `pipeTransports` run in different hosts. If enabled, the paired `pipeTransport` must also enable this setting. | No | `false`
-`enableSrtp`  | Boolean | Enable SRTP to encrypt RTP and SRTP. If enabled, the paired `pipeTransport` must also enable this setting. | No | `false`
+`enableSrtp`  | Boolean | Enable SRTP to encrypt RTP and RTCP. If enabled, the paired `pipeTransport` must also enable this setting. | No | `false`
+`appData`     | [AppData](#AppData) | Custom application data. | No | `{ }`
+
+</div>
+
+#### PipeConsumerOptions
+{: #PipeConsumerOptions .code}
+
+<div markdown="1" class="table-wrapper L3">
+
+Field         | Type    | Description   | Required | Default
+------------- | ------- | ------------- | -------- | ---------
+`producerId`  | String  | The id of the producer to consume. | Yes |
 `appData`     | [AppData](#AppData) | Custom application data. | No | `{ }`
 
 </div>
@@ -77,10 +89,17 @@ Current SCTP state. Or `undefined` if SCTP is not enabled.
 
 > `@type` [SctpState](#SctpState), read only
 
+#### pipeTransport.sctpNegotiatedCapabilities
+{: #pipeTransport-sctpNegotiatedCapabilities .code}
+
+SCTP capabilities negotiated with the remote endpoint. Or `undefined` if the SCTP association is not connected.
+
+> `@type` [SctpNegotiatedCapabilities](/documentation/v3/mediasoup/sctp-parameters/#SctpNegotiatedCapabilities), read only
+
 #### pipeTransport.srtpParameters
 {: #pipeTransport-srtpParameters .code}
 
-Local SRTP parameters representing the crypto suite and key material used to encrypt sending RTP and SRTP. Those parameters must be given to the paired `pipeTransport` in the `connect()` method.
+Local SRTP parameters representing the crypto suite and key material used to encrypt sending RTP and RTCP. Those parameters must be given to the paired `pipeTransport` in the `connect()` method.
 
 > `@type` [SrtpParameters](/documentation/v3/mediasoup/srtp-parameters/#SrtpParameters), read only
 
@@ -94,7 +113,7 @@ Local SRTP parameters representing the crypto suite and key material used to enc
 
 See also [Transport Methods](#Transport-methods).
 
-#### pipeTransport.connect({ ip, port })
+#### pipeTransport.connect({ ip, port, srtpParameters })
 {: #pipeTransport-connect .code}
 
 Provides the pipe RTP transport with the remote parameters.
@@ -124,6 +143,37 @@ await pipeTransport.connect(
       keyBase64   : 'YTdjcDBvY2JoMGY5YXNlNDc0eDJsdGgwaWRvNnJsamRrdG16aWVpZHphdHo='
     }
   });
+```
+
+#### pipeTransport.consume&lt;ConsumerAppData&gt;(options)
+{: #pipeTransport-consume .code}
+
+Creates a pipe consumer, which sends all the RTP streams of the given producer to the paired `pipeTransport`. Its [type](#consumer-type) is "pipe".
+
+<div markdown="1" class="table-wrapper L3">
+
+Argument    | Type    | Description | Required | Default 
+----------- | ------- | ----------- | -------- | ----------
+`options`   | [PipeConsumerOptions](#PipeConsumerOptions) | Pipe consumer options. | Yes |
+
+</div>
+
+<div markdown="1" class="table-wrapper L3">
+
+TypeScript argument | Type    | Description | Required | Default 
+------------------- | ------- | ----------- | -------- | ----------
+`ConsumerAppData` | [AppData](#AppData) | Custom `appData` definition. | No | `{ }`
+
+</div>
+
+> `@async`
+> 
+> `@overrides`
+> 
+> `@returns` [Consumer](#Consumer)
+
+```javascript
+const consumer = await pipeTransport.consume({ producerId: "a7a955cf-fe67-4327-bd98-bbd85d7e2ba3" });
 ```
 
 </section>

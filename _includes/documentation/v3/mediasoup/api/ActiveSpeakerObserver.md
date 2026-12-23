@@ -24,7 +24,7 @@ Implementation of Dominant Speaker Identification for Multipoint Videoconferenci
 
 Field          | Type    | Description  | Required | Default 
 -------------- | ------- | ------------ | -------- | ----------
-`interval`     | Number  | Interval in ms for checking audio volumes. | No | 300
+`interval`     | Number  | Interval in ms for checking audio volumes. Values below 100 or above 5000 are clamped to that range. | No | 300
 `appData`      | [AppData](#AppData) | Custom application data. | No | `{ }`
 
 </div>
@@ -72,7 +72,7 @@ See also [RtpObserver Methods](#RtpObserver-methods).
 See also [RtpObserver Events](#RtpObserver-events).
 
 #### activeSpeakerObserver.on("dominantspeaker", fn(dominantSpeaker))
-{: #activeSpeakerObserver-on-producer .code}
+{: #activeSpeakerObserver-on-dominantspeaker .code}
 
 Emitted when a new dominant speaker is detected.
 
@@ -95,8 +95,8 @@ Argument  | Type    | Description
 See also [RTP Observer Observer Events](#RtpObserver-observer-events).
 
 #### activeSpeakerObserver.observer.on("dominantspeaker", fn(dominantSpeaker))
-{: #activeSpeakerObserver-observer-on-producer .code}
+{: #activeSpeakerObserver-observer-on-dominantspeaker .code}
 
-Same as the [producer](#activeSpeakerObserver-on-dominantspeaker) event.
+Same as the [dominantspeaker](#activeSpeakerObserver-on-dominantspeaker) event.
 
 </section>

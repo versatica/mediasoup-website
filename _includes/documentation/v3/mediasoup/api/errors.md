@@ -35,7 +35,7 @@ Custom error class indicating that a referenced entity doesn't exist.
 class NotFoundError extends Error
 ```
 
-For example, when calling `transport.consumer()` it may happen that the associated producer is already closed. In this case, the method will reject with `NotFoundError`:
+For example, when calling `transport.consume()` it may happen that the associated producer is already closed. In this case, the method will reject with `NotFoundError`:
 
 ```javascript
 import { NotFoundError } from 'mediasoup/errors';
@@ -52,7 +52,7 @@ try
 }
 catch (error)
 {
-  if (error.instanceof(NotFoundError))
+  if (error instanceof NotFoundError)
   {
     // Producer is closed, this is a legitimate scenario.
   }
