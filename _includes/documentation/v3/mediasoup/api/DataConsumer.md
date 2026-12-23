@@ -84,7 +84,7 @@ Whether the data consumer is closed.
 
 The type of the data consumer.
 
-> `@type` [DataProducerType](#DataProducerType), read only
+> `@type` [DataConsumerType](#DataConsumerType), read only
 
 #### dataConsumer.sctpStreamParameters
 {: #dataConsumer-sctpStreamParameters .code}
@@ -131,7 +131,7 @@ Subchannels (unsigned 16 bit integers) this data consumer is currently subscribe
 #### dataConsumer.appData
 {: #dataConsumer-appData .code}
 
-Custom data provided by the application in the worker factory method. The app can modify it at any time.
+Custom data provided by the application in [transport.consumeData()](#transport-consumedata). The app can modify it at any time.
 
 > `@type` [AppData](#AppData)
 
@@ -177,17 +177,21 @@ Only for non direct transports. Returns the number of bytes of data currently bu
 > 
 > `@returns` Number;
 
-#### dataConsumer.setBufferedAmountLowThreshold()
+#### dataConsumer.setBufferedAmountLowThreshold(threshold)
 {: #dataConsumer-setBufferedAmountLowThreshold .code}
 
 Only for non direct transports. Whenever the underlaying SCTP stream buffered bytes drop to this value, [bufferedamountlow](#dataConsumer-on-bufferedamountlow) event is fired.
 
 <div markdown="1" class="table-wrapper L3">
 
-Field            | Type    | Description   | Required | Default
----------------- | ------- | ------------- | -------- | ---------
-`bufferedAmountLowThreshold`   | Number  | Bytes of buffered outgoing data that is considered low for this SCTP stream. It must be lower than the `sctpPerStreamSendQueueLimit` of the transport, otherwise the method rejects with `TypeError`.| No | 0
+Argument     | Type    | Description | Required | Default 
+------------ | ------- | ----------- | -------- | ----------
+`threshold`  | Number  | Bytes of buffered outgoing data that is considered low for this SCTP stream. It must be lower than the `sctpPerStreamSendQueueLimit` of the transport, otherwise the method rejects with `TypeError`. | Yes |
 
+</div>
+
+<div markdown="1" class="note">
+Until this method is called, the threshold is the `sctpDefaultStreamBufferedAmountLowThreshold` given when creating the transport (1024 by default).
 </div>
 
 > `@async`
@@ -207,7 +211,7 @@ Sends messages from the Node.js process to the remote endpoint. It returns the c
 Argument  | Type    | Description | Required | Default 
 --------- | ------- | ----------- | -------- | ----------
 `message` | String\|Buffer | Message to be sent (can be binary by using a Node.js Buffer). | Yes |
-`ppid`    | Number | Mimics the [SCTP Payload Protocol Identifier](https://www.iana.org/assignments/sctp-parameters/sctp-parameters.xhtml#sctp-parameters-25). In most cases it must not be set. | No | 51 (`WebRTC String`) if `message` is a String and 53 (`WebRTC Binary`) if it's a Buffer.
+`ppid`    | Number | Mimics the [SCTP Payload Protocol Identifier](https://www.iana.org/assignments/sctp-parameters/sctp-parameters.xhtml#sctp-parameters-25). In most cases it must not be set. | No | 51 (`WebRTC String`) if `message` is a String, 53 (`WebRTC Binary`) if it's a Buffer, and 56 (`WebRTC String Empty`) or 57 (`WebRTC Binary Empty`) if it's empty, in which case a 1 byte payload (a space or a zero byte) is sent instead.
 
 </div>
 
@@ -342,7 +346,7 @@ Just available in direct transports, this is, those created via `router.createDi
 Argument    | Type    | Description   
 ----------- | ------- | ----------------
 `message`   | Buffer  | Received message. It's always a Node.js Buffer.
-`ppid`      | Number  | Mimics the [SCTP Payload Protocol Identifier](https://www.iana.org/assignments/sctp-parameters/sctp-parameters.xhtml#sctp-parameters-25). Typically it's 51 (`WebRTC String`) if `message` is a String and 53 (`WebRTC Binary`) if it's a Buffer.
+`ppid`      | Number  | Mimics the [SCTP Payload Protocol Identifier](https://www.iana.org/assignments/sctp-parameters/sctp-parameters.xhtml#sctp-parameters-25). Typically it's 51 (`WebRTC String`) if `message` is a String, 53 (`WebRTC Binary`) if it's a Buffer, and 56 (`WebRTC String Empty`) or 57 (`WebRTC Binary Empty`) if it was sent empty, in which case `message` is a 1 byte filler (a space or a zero byte) to be ignored.
 
 </div>
 
@@ -364,9 +368,9 @@ Emitted when a message could not be sent because the SCTP send buffer was full.
 #### dataConsumer.on("bufferedamountlow", fn(bufferedAmount))
 {: #dataConsumer-on-bufferedamountlow .code}
 
-Emitted when the underlaying SCTP stream buffered bytes drop down to [bufferedAmountLowThreshold](#dataConsumer-bufferedAmountLowThreshold).
+Emitted when the underlaying SCTP stream buffered bytes drop down to the [buffered amount low threshold](#dataConsumer-setBufferedAmountLowThreshold).
 
-It's also emitted after [sctpsendbufferfull](#dataConsumer-on-sctpsendbufferfull) once the SCTP send buffer has room again, even if the SCTP stream buffered bytes were already at or below [bufferedAmountLowThreshold](#dataConsumer-bufferedAmountLowThreshold).
+It's also emitted after [sctpsendbufferfull](#dataConsumer-on-sctpsendbufferfull) once the SCTP send buffer has room again, even if the SCTP stream buffered bytes were already at or below the [buffered amount low threshold](#dataConsumer-setBufferedAmountLowThreshold).
 
 <div markdown="1" class="table-wrapper L3">
 
@@ -415,11 +419,11 @@ Emitted when the data consumer is closed for whatever reason.
 #### dataConsumer.observer.on("pause", fn())
 {: #dataConsumer-observer-on-pause .code}
 
-Emitted when the data consumer is paused.
+Emitted when the data consumer stops sending messages, this is, when it's paused or when its associated data producer is paused, and it was not already paused by the other.
 
 #### dataConsumer.observer.on("resume", fn())
 {: #dataConsumer-observer-on-resume .code}
 
-Emitted when the data consumer is resumed.
+Emitted when the data consumer starts sending messages again, this is, when it's resumed or when its associated data producer is resumed, and the other one is not paused.
 
 </section>

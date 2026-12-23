@@ -25,6 +25,7 @@ Field           | Type    | Description   | Required | Default
 `rtpParameters` | [RtpSendParameters](/documentation/v3/mediasoup/rtp-parameters-and-capabilities/#RtpSendParameters) | RTP parameters defining what the endpoint is sending. | Yes |
 `paused`        | Boolean | Whether the producer must start in paused mode. | No | `false`
 `keyFrameRequestDelay` | Number | Just for video. Time (in ms) before asking the sender for a new key frame after having asked a previous one. If 0 there is no delay. | No | 0
+`enableMediasoupPacketIdHeaderExtension` | Boolean | Add the mediasoup custom "urn:mediasoup:params:rtp-hdrext:packet-id" header extension to RTP packets received from the sender endpoint. | No | `false`
 `appData`       | [AppData](#AppData) | Custom application data. | No | `{ }`
 
 </div>
@@ -70,9 +71,9 @@ Field       | Type    | Description   | Required | Default
 Field              | Type    | Description   | Required | Default
 ------------------ | ------- | ------------- | -------- | ---------
 `type`             | [ProducerTraceEventType](#ProducerTraceEventType) | Trace event type. | Yes |
-`timestamp`        | Number  | Event timestamp. | Yes | 
+`timestamp`        | Number  | Time at which the event was generated, in milliseconds since the Unix epoch, comparable with `Date.now()` in Node.js. Unlike `Date.now()`, it doesn't jump if the system clock is changed while the worker is running. | Yes | 
 `direction`        | String  | "in" (icoming direction) or "out" (outgoing direction). | Yes |
-`info`             | Object  | Per type specific information. | Yes |
+`info`             | Object  | Per type specific information. | No |
 
 </div>
 
@@ -181,7 +182,7 @@ The score of each RTP stream being received, representing their tranmission qual
 #### producer.appData
 {: #producer-appData .code}
 
-Custom data provided by the application in the worker factory method. The app can modify it at any time.
+Custom data provided by the application in [transport.produce()](#transport-produce). The app can modify it at any time.
 
 > `@type` [AppData](#AppData)
 
@@ -241,7 +242,7 @@ Instructs the producer to emit "trace" events. For monitoring purposes. Use with
 
 Argument    | Type    | Description | Required | Default 
 ----------- | ------- | ----------- | -------- | ----------
-`types`     | Array&lt;[ProducerTraceEventDataEventType](#ProducerTraceEventType)&gt; | Enabled types. | No | Unset (so disabled)
+`types`     | Array&lt;[ProducerTraceEventType](#ProducerTraceEventType)&gt; | Enabled types. | No | Unset (so disabled)
 
 </div>
 

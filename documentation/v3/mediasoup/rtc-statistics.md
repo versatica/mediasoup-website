@@ -20,99 +20,7 @@ The "W3C" column of each table says where each field comes from:
 * **Provisional**: The field is defined in the W3C WebRTC provisional statistics only.
 * **Custom**: The field is specific to mediasoup.
 
-**Example:**
-
-Stats of a WebRtcTransport with ICE, DTLS and SCTP connected, RTP sent and received, and bandwidth estimation with transport-cc in both directions:
-
-```javascript
-const stats = await webRtcTransport.getStats();
-
-// =>
-[
-  {
-    "id": "transport-a00746bd-0758-4dfc-9f5f-c0ad4eb326d5",
-    "type": "transport",
-    "timestamp": 1798012345678,
-    "packetsReceived": 48231,
-    "packetsSent": 39517,
-    "bytesReceived": 52893415,
-    "bytesSent": 37120642,
-    "recvBitrate": 1854320,
-    "sendBitrate": 1302816,
-    "rtpBytesReceived": 51204873,
-    "rtpBytesSent": 35873291,
-    "recvRtpBitrate": 1796512,
-    "sendRtpBitrate": 1254080,
-    "retransmittedRtpBytesReceived": 418237,
-    "retransmittedRtpBytesSent": 295614,
-    "recvRetransmittedRtpBitrate": 14720,
-    "sendRetransmittedRtpBitrate": 10368,
-    "probationRtpBytesSent": 186430,
-    "sendProbationRtpBitrate": 0,
-    "availableOutgoingBitrate": 2468750,
-    "roundTripTime": 0.034,
-    "iceRole": "controlled",
-    "iceLocalUsernameFragment": "r3h8kq2m5vxz9tbn",
-    "iceState": "completed",
-    "selectedTupleId": "tuple-ice-k3d9x2qa",
-    "selectedTupleChanges": 1,
-    "dtlsState": "connected",
-    "dtlsRole": "server",
-    "tlsVersion": "FEFD",
-    "dtlsCipher": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
-    "tlsGroup": "x25519",
-    "localCertificateId": "certificate-82:5A:68:3D:36:C3:0A:DE:AF:E7:32:43:D2:88:83:57:AC:2D:65:E5:80:C4:B6:FB:AF:1A:A0:21:9F:6D:0C:AD",
-    "remoteCertificateId": "certificate-1E:C4:72:9A:0B:5D:E3:68:F1:24:9C:7B:A6:D0:35:8E:42:BF:17:C9:6A:03:E8:5F:D2:94:7C:1B:A5:60:38:EB",
-    "srtpCipher": "SRTP_AES128_CM_HMAC_SHA1_80",
-    "sctpState": "connected"
-  },
-  {
-    "id": "tuple-ice-k3d9x2qa",
-    "type": "tuple",
-    "timestamp": 1798012345678,
-    "transportId": "transport-a00746bd-0758-4dfc-9f5f-c0ad4eb326d5",
-    "localAddress": "11.22.33.44",
-    "localPort": 40236,
-    "remoteIp": "55.66.77.88",
-    "remotePort": 52320,
-    "protocol": "udp"
-  },
-  {
-    "id": "certificate-82:5A:68:3D:36:C3:0A:DE:AF:E7:32:43:D2:88:83:57:AC:2D:65:E5:80:C4:B6:FB:AF:1A:A0:21:9F:6D:0C:AD",
-    "type": "certificate",
-    "timestamp": 1798012345678,
-    "fingerprint": "82:5A:68:3D:36:C3:0A:DE:AF:E7:32:43:D2:88:83:57:AC:2D:65:E5:80:C4:B6:FB:AF:1A:A0:21:9F:6D:0C:AD",
-    "fingerprintAlgorithm": "sha-256",
-    "base64Certificate": "MIIBfjCCASSgAwIBAgIUPq3m1Yl0uZk8cJwH7XbV2eRqT5gwCgYIKoZIzj0EAwIwFDESMBAGA1UEAwwJbWVkaWFzb3VwMB4XDTI2MTIwMTAwMDAwMFoXDTI3MTIwMTAwMDAwMFowFDESMBAGA1UEAwwJbWVkaWFzb3VwMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE7k3vQ2pX9yLbH4sRfN1aJcW8mT0uGdZqE5xYhK2oV6tB3nPjS9fA1rLwCe4MgD8iUzO7bXyQ0hNvR5aTlKs6JqNTMFEwHQYDVR0OBBYEFM2a9xQ7cP1bE3kZr0yWvN8tHjL4MB8GA1UdIwQYMBaAFM2a9xQ7cP1bE3kZr0yWvN8tHjL4MA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0EAwIDSAAwRQIhAKr7zQ1mN3bV9cX0yT4pL8sW2uE6fJ5gH1aD0kO9iRtZAiB3nM6qP8xV2cL0yK7tR4sJ9uE1fW5gB3aH6dN0oQ2iXw=="
-  },
-  {
-    "id": "certificate-1E:C4:72:9A:0B:5D:E3:68:F1:24:9C:7B:A6:D0:35:8E:42:BF:17:C9:6A:03:E8:5F:D2:94:7C:1B:A5:60:38:EB",
-    "type": "certificate",
-    "timestamp": 1798012345678,
-    "fingerprint": "1E:C4:72:9A:0B:5D:E3:68:F1:24:9C:7B:A6:D0:35:8E:42:BF:17:C9:6A:03:E8:5F:D2:94:7C:1B:A5:60:38:EB",
-    "fingerprintAlgorithm": "sha-256",
-    "base64Certificate": "MIIBFTCBvKADAgECAgkA2xK7qVb3mT0wCgYIKoZIzj0EAwIwETEPMA0GA1UEAwwGV2ViUlRDMB4XDTI2MTIyMjAwMDAwMFoXDTI3MDEyMjAwMDAwMFowETEPMA0GA1UEAwwGV2ViUlRDMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq9Lm2xV7cT0bN4sK8yR1fJ6wE3uP5gH9aD2kO0iZtX7nM3qQ8xV1cL4yK6tR9sJ0uE2fW7gB5aH3dN1oQ4iXjAKBggqhkjOPQQDAgNIADBFAiEAy3mN8qP1xV6cL2yK9tR0sJ7uE4fW1gB8aH5dN3oQ6iUCIHm2xV9cT4bN1sK7yR0fJ3wE6uP8gH2aD5kO1iZtX0nM"
-  },
-  {
-    "id": "sctp-transport-a00746bd-0758-4dfc-9f5f-c0ad4eb326d5",
-    "type": "sctp-transport",
-    "timestamp": 1798012345678,
-    "transportId": "transport-a00746bd-0758-4dfc-9f5f-c0ad4eb326d5",
-    "state": "connected",
-    "smoothedRoundTripTime": 0.036,
-    "congestionWindow": 47520,
-    "receiverWindow": 262144,
-    "mtu": 1191,
-    "unackData": 0,
-    "packetsSent": 1284,
-    "packetsReceived": 1317,
-    "messagesSent": 942,
-    "messagesReceived": 958,
-    "retransmittedPacketsSent": 3,
-    "retransmittedBytesSent": 1872
-  }
-]
-```
+The `timestamp` of every stats object is the time in milliseconds since the Unix epoch, comparable with `Date.now()` in Node.js. Unlike `Date.now()`, it doesn't jump if the system clock is changed while the worker is running.
 
 ----
 
@@ -518,3 +426,99 @@ Field           | Type    | Required | Description   | W3C
 </div>
 
 </section>
+
+
+## Examples
+{: #Examples}
+
+Stats of a WebRtcTransport with ICE, DTLS and SCTP connected, RTP sent and received, and bandwidth estimation with transport-cc in both directions:
+
+```javascript
+const stats = await webRtcTransport.getStats();
+
+// =>
+[
+  {
+    "id": "transport-a00746bd-0758-4dfc-9f5f-c0ad4eb326d5",
+    "type": "transport",
+    "timestamp": 1798012345678,
+    "packetsReceived": 48231,
+    "packetsSent": 39517,
+    "bytesReceived": 52893415,
+    "bytesSent": 37120642,
+    "recvBitrate": 1854320,
+    "sendBitrate": 1302816,
+    "rtpBytesReceived": 51204873,
+    "rtpBytesSent": 35873291,
+    "recvRtpBitrate": 1796512,
+    "sendRtpBitrate": 1254080,
+    "retransmittedRtpBytesReceived": 418237,
+    "retransmittedRtpBytesSent": 295614,
+    "recvRetransmittedRtpBitrate": 14720,
+    "sendRetransmittedRtpBitrate": 10368,
+    "probationRtpBytesSent": 186430,
+    "sendProbationRtpBitrate": 0,
+    "availableOutgoingBitrate": 2468750,
+    "roundTripTime": 0.034,
+    "iceRole": "controlled",
+    "iceLocalUsernameFragment": "r3h8kq2m5vxz9tbn",
+    "iceState": "completed",
+    "selectedTupleId": "tuple-ice-k3d9x2qa",
+    "selectedTupleChanges": 1,
+    "dtlsState": "connected",
+    "dtlsRole": "server",
+    "tlsVersion": "FEFD",
+    "dtlsCipher": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+    "tlsGroup": "x25519",
+    "localCertificateId": "certificate-82:5A:68:3D:36:C3:0A:DE:AF:E7:32:43:D2:88:83:57:AC:2D:65:E5:80:C4:B6:FB:AF:1A:A0:21:9F:6D:0C:AD",
+    "remoteCertificateId": "certificate-1E:C4:72:9A:0B:5D:E3:68:F1:24:9C:7B:A6:D0:35:8E:42:BF:17:C9:6A:03:E8:5F:D2:94:7C:1B:A5:60:38:EB",
+    "srtpCipher": "SRTP_AES128_CM_HMAC_SHA1_80",
+    "sctpState": "connected"
+  },
+  {
+    "id": "tuple-ice-k3d9x2qa",
+    "type": "tuple",
+    "timestamp": 1798012345678,
+    "transportId": "transport-a00746bd-0758-4dfc-9f5f-c0ad4eb326d5",
+    "localAddress": "11.22.33.44",
+    "localPort": 40236,
+    "remoteIp": "55.66.77.88",
+    "remotePort": 52320,
+    "protocol": "udp"
+  },
+  {
+    "id": "certificate-82:5A:68:3D:36:C3:0A:DE:AF:E7:32:43:D2:88:83:57:AC:2D:65:E5:80:C4:B6:FB:AF:1A:A0:21:9F:6D:0C:AD",
+    "type": "certificate",
+    "timestamp": 1798012345678,
+    "fingerprint": "82:5A:68:3D:36:C3:0A:DE:AF:E7:32:43:D2:88:83:57:AC:2D:65:E5:80:C4:B6:FB:AF:1A:A0:21:9F:6D:0C:AD",
+    "fingerprintAlgorithm": "sha-256",
+    "base64Certificate": "MIIBfjCCASSgAwIBAgIUPq3m1Yl0uZk8cJwH7XbV2eRqT5gwCgYIKoZIzj0EAwIwFDESMBAGA1UEAwwJbWVkaWFzb3VwMB4XDTI2MTIwMTAwMDAwMFoXDTI3MTIwMTAwMDAwMFowFDESMBAGA1UEAwwJbWVkaWFzb3VwMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE7k3vQ2pX9yLbH4sRfN1aJcW8mT0uGdZqE5xYhK2oV6tB3nPjS9fA1rLwCe4MgD8iUzO7bXyQ0hNvR5aTlKs6JqNTMFEwHQYDVR0OBBYEFM2a9xQ7cP1bE3kZr0yWvN8tHjL4MB8GA1UdIwQYMBaAFM2a9xQ7cP1bE3kZr0yWvN8tHjL4MA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0EAwIDSAAwRQIhAKr7zQ1mN3bV9cX0yT4pL8sW2uE6fJ5gH1aD0kO9iRtZAiB3nM6qP8xV2cL0yK7tR4sJ9uE1fW5gB3aH6dN0oQ2iXw=="
+  },
+  {
+    "id": "certificate-1E:C4:72:9A:0B:5D:E3:68:F1:24:9C:7B:A6:D0:35:8E:42:BF:17:C9:6A:03:E8:5F:D2:94:7C:1B:A5:60:38:EB",
+    "type": "certificate",
+    "timestamp": 1798012345678,
+    "fingerprint": "1E:C4:72:9A:0B:5D:E3:68:F1:24:9C:7B:A6:D0:35:8E:42:BF:17:C9:6A:03:E8:5F:D2:94:7C:1B:A5:60:38:EB",
+    "fingerprintAlgorithm": "sha-256",
+    "base64Certificate": "MIIBFTCBvKADAgECAgkA2xK7qVb3mT0wCgYIKoZIzj0EAwIwETEPMA0GA1UEAwwGV2ViUlRDMB4XDTI2MTIyMjAwMDAwMFoXDTI3MDEyMjAwMDAwMFowETEPMA0GA1UEAwwGV2ViUlRDMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq9Lm2xV7cT0bN4sK8yR1fJ6wE3uP5gH9aD2kO0iZtX7nM3qQ8xV1cL4yK6tR9sJ0uE2fW7gB5aH3dN1oQ4iXjAKBggqhkjOPQQDAgNIADBFAiEAy3mN8qP1xV6cL2yK9tR0sJ7uE4fW1gB8aH5dN3oQ6iUCIHm2xV9cT4bN1sK7yR0fJ3wE6uP8gH2aD5kO1iZtX0nM"
+  },
+  {
+    "id": "sctp-transport-a00746bd-0758-4dfc-9f5f-c0ad4eb326d5",
+    "type": "sctp-transport",
+    "timestamp": 1798012345678,
+    "transportId": "transport-a00746bd-0758-4dfc-9f5f-c0ad4eb326d5",
+    "state": "connected",
+    "smoothedRoundTripTime": 0.036,
+    "congestionWindow": 47520,
+    "receiverWindow": 262144,
+    "mtu": 1191,
+    "unackData": 0,
+    "packetsSent": 1284,
+    "packetsReceived": 1317,
+    "messagesSent": 942,
+    "messagesReceived": 958,
+    "retransmittedPacketsSent": 3,
+    "retransmittedBytesSent": 1872
+  }
+]
+```

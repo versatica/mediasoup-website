@@ -92,7 +92,7 @@ Whether the RTP observer is paused.
 #### rtpObserver.appData
 {: #rtpObserver-appData .code}
 
-Custom data provided by the application in the worker factory method. The app can modify it at any  time.
+Custom data provided by the application in the router method that creates the RTP observer (such as [router.createAudioLevelObserver()](#router-createAudioLevelObserver)). The app can modify it at any time.
 
 > `@type` [AppData](#AppData)
 
@@ -249,7 +249,7 @@ Emitted when a producer is removed from the RTP observer.
 
 Argument    | Type    | Description   
 ----------- | ------- | ----------------
-`producer` | [Producer](#Producer) | New producer.
+`producer` | [Producer](#Producer) | Removed producer.
 
 </div>
 

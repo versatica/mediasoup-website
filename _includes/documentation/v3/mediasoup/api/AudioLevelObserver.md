@@ -26,7 +26,7 @@ Field          | Type    | Description  | Required | Default
 -------------- | ------- | ------------ | -------- | ----------
 `maxEntries`   | Number  | Maximum number of entries in the "volumes" event. | No | 1
 `threshold`    | Number  | Minimum average volume (in dBvo from -127 to 0) for entries in the "volumes" event. | No | -80
-`interval`     | Number  | Interval in ms for checking audio volumes. | No | 1000
+`interval`     | Number  | Interval in ms for checking audio volumes. Values below 250 or above 5000 are clamped to that range. | No | 1000
 `appData`      | [AppData](#AppData) | Custom application data. | No | `{ }`
 
 </div>

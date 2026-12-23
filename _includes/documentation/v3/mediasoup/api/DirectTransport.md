@@ -61,7 +61,7 @@ It's a no-op. There is no need to call this method on direct transports (they ar
 > 
 > `@overrides`
 
-#### directTransport.setMaxIncomingBitrate(options)
+#### directTransport.setMaxIncomingBitrate(bitrate)
 {: #directTransport-setMaxIncomingBitrate .code}
 
 <div markdown="1" class="note warn">
@@ -72,7 +72,7 @@ Not implemented in direct transports. If called, it will reject with `Unsupporte
 > 
 > `@overrides`
 
-#### directTransport.setMaxOutgoingBitrate(options)
+#### directTransport.setMaxOutgoingBitrate(bitrate)
 {: #directTransport-setMaxOutgoingBitrate .code}
 
 <div markdown="1" class="note warn">
@@ -83,7 +83,7 @@ Not implemented in direct transports. If called, it will reject with `Unsupporte
 > 
 > `@overrides`
 
-#### directTransport.setMinOutgoingBitrate(options)
+#### directTransport.setMinOutgoingBitrate(bitrate)
 {: #directTransport-setMinOutgoingBitrate .code}
 
 <div markdown="1" class="note warn">
@@ -93,8 +93,6 @@ Not implemented in direct transports. If called, it will reject with `Unsupporte
 > `@async`
 > 
 > `@overrides`
-
-</section>
 
 #### directTransport.sendRtcp(rtcpPacket)
 {: #directTransport-sendRtcp .code}
@@ -141,7 +139,7 @@ Just available in direct transports, this is, those created via `router.createDi
 
 Argument    | Type    | Description   
 ----------- | ------- | ----------------
-`rtcpPacket` | Buffer  | Received RTP packet. It's always a Node.js Buffer. It may be a compound RTCP packet or a standalone RTCP packet.
+`rtcpPacket` | Buffer  | Received RTCP packet. It's always a Node.js Buffer. It may be a compound RTCP packet or a standalone RTCP packet.
 
 </div>
 
@@ -161,5 +159,10 @@ directTransport.on("rtcp", (rtcpPacket) =>
 <section markdown="1">
 
 See also [Transport Observer Events](#Transport-observer-events).
+
+#### directTransport.observer.on("rtcp", fn(rtcpPacket))
+{: #directTransport-observer-on-rtcp .code}
+
+Same as the [rtcp](#directTransport-on-rtcp) event.
 
 </section>

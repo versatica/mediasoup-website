@@ -51,7 +51,7 @@ Field         | Type               | Description   | Required | Default
 `maxReceiveMessageSize` | Number | Maximum allowed size for SCTP messages received by data producers (in bytes). | No | 262144
 `sctpSendBufferSize` | Number | Maximum SCTP send buffer used by data consumers (in bytes). It must be greater than 0. | No | 2000000
 `sctpPerStreamSendQueueLimit` | Number | Per stream send queue size limit. Similar to `sctpSendBufferSize`, but limiting the size of individual streams. It must be greater than 0. | No | 2000000
-`sctpMaxReceiverWindowBufferSize` | Number | Maximum received window buffer size (in bytes). This should be a bit larger than the largest sized message you want to be able to receive. | No | 5242880
+`sctpMaxReceiverWindowBufferSize` | Number | Maximum received window buffer size (in bytes). This should be a bit larger than the largest sized message you want to be able to receive. Minimum 65536. | No | 5242880
 `sctpDefaultStreamBufferedAmountLowThreshold` | Number | Default stream buffered amount low threshold (in bytes). When the buffered amount of a data consumer stream drops to or below this value, the 'bufferedamountlow' event is emitted. It must be lower than `sctpPerStreamSendQueueLimit`. | No | 1024
 `sctpZeroChecksum` | [SctpZeroChecksum](#SctpZeroChecksum) | SCTP Zero Checksum alternate error detection method to announce. Set it to "none" if `listenInfo` is not a trusted network path. | No | "trusted-network"
 `enableRtx` | Boolean | Enable RTX and NACK for RTP retransmission. Typically not needed since the link is typically localhost. | No | `false`
@@ -121,7 +121,7 @@ An Object with the RTP capabilities of the router. These capabilities are typica
 #### router.appData
 {: #router-appData .code}
 
-Custom data provided by the application in the worker factory method. The app can modify it at any time.
+Custom data provided by the application in [worker.createRouter()](#worker-createRouter). The app can modify it at any time.
 
 >`@type` [AppData](#AppData)
 
@@ -270,7 +270,7 @@ Creates a new direct transport.
 
 Argument    | Type    | Description | Required | Default 
 ----------- | ------- | ----------- | -------- | ----------
-`options`   | [DirectTransportOptions](#DirectTransportOptions) | Plain transport options. | Yes |
+`options`   | [DirectTransportOptions](#DirectTransportOptions) | Direct transport options. | No | `{ }`
 
 </div>
 
@@ -438,14 +438,26 @@ Argument          | Type    | Description  | Required | Default
 
 </div>
 
-> `@returns` Boolean
-
 ```javascript
-if (router.updateMediaCodecs({ producerId, rtpCapabilities }))
-{
-  // Consume the producer by calling transport.consume({ producerId, rtpCapabilities }).
-}
+router.updateMediaCodecs(
+  [
+    {
+      kind      : "audio",
+      mimeType  : "audio/opus",
+      clockRate : 48000,
+      channels  : 2
+    },
+    {
+      kind      : "video",
+      mimeType  : "video/VP8",
+      clockRate : 90000
+    }
+  ]);
 ```
+
+<div markdown="1" class="note">
+It throws a `TypeError` if the given media codecs are invalid, or an [UnsupportedError](#UnsupportedError) if any of them is not supported by mediasoup. In both cases the router media codecs are not changed.
+</div>
 
 </section>
 
